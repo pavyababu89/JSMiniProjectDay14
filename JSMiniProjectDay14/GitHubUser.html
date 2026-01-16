@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub User</title>
+<style>
+  body {
+    font-family: Arial;
+    background: #f2f2f2;
+    padding: 30px;
+    text-align: center;
+  }
+  input {
+    padding: 10px;
+    width: 250px;
+    font-size: 16px;
+  }
+  button {
+    padding: 10px 15px;
+    font-size: 16px;
+  }
+  .card {
+    background: white;
+    padding: 20px;
+    margin-top: 20px;
+    border-radius: 8px;
+  }
+  img {
+    width: 120px;
+    border-radius: 50%;
+  }
+  .error {
+    color: red;
+  }
+</style>
+</head>
+<body>
+    <h2>🔍 GitHub User Finder</h2>
+
+<input type="text" id="username" placeholder="Enter GitHub username">
+<button onclick="searchUser()">Search</button>
+
+<div id="result"></div>
+
+<script>
+const resultDiv = document.getElementById("result");
+
+async function searchUser() {
+  const username = document.getElementById("username").value.trim();
+  if (!username) return;
+
+  resultDiv.innerHTML = "Loading...";
+
+  try {
+    const response = await fetch(`https://api.github.com/users/${username}`);
+
+    if (!response.ok) {
+      throw new Error("User not found");
+    }
+
+    const user = await response.json();
+
+    resultDiv.innerHTML = `
+      <div class="card">
+        <img src="${user.avatar_url}" alt="Profile Image">
+        <h3>${user.name || user.login}</h3>
+        <p>${user.bio || "No bio available"}</p>
+        <p><b>Public Repos:</b> ${user.public_repos}</p>
+        <p><b>Followers:</b> ${user.followers}</p>
+      </div>
+    `;
+  } catch (error) {
+    resultDiv.innerHTML = `<p class="error">❌ User not found</p>`;
+  }
+}
+</script>
+
+</body>
+</html>

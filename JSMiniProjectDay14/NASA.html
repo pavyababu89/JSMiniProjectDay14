@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NASA</title>
+<style>
+  body {
+    font-family: Arial;
+    background: #0b0b0b;
+    color: #fff;
+    padding: 30px;
+    text-align: center;
+  }
+  input[type="date"], button {
+    padding: 8px 12px;
+    font-size: 16px;
+    margin: 5px;
+  }
+  img, iframe {
+    max-width: 100%;
+    border-radius: 8px;
+    margin-top: 20px;
+  }
+  .card {
+    background: #1c1c1c;
+    padding: 20px;
+    border-radius: 10px;
+    margin-top: 20px;
+  }
+</style>
+</head>
+<body>
+    <h2>🌌 NASA Astronomy Picture of the Day</h2>
+
+<input type="date" id="dateInput">
+<button onclick="fetchAPOD()">View Picture</button>
+
+<div id="apod" class="card"></div>
+
+<script>
+const apodDiv = document.getElementById("apod");
+
+async function fetchAPOD() {
+  const date = document.getElementById("dateInput").value;
+  apodDiv.innerHTML = "Loading...";
+
+  try {
+    const url = `https://api.nasa.gov/planetary/apod?api_key=DEMO_KEY${date ? `&date=${date}` : ''}`;
+    const response = await fetch(url);
+    const data = await response.json();
+
+    if (data.code) {
+      apodDiv.innerHTML = `<p>Error: ${data.msg}</p>`;
+      return;
+    }
+
+    let media = '';
+    if (data.media_type === 'image') {
+      media = `<img src="${data.url}" alt="${data.title}">`;
+    } else if (data.media_type === 'video') {
+      media = `<iframe src="${data.url}" frameborder="0" allowfullscreen></iframe>`;
+    }
+
+    apodDiv.innerHTML = `
+      <h3>${data.title}</h3>
+      <p>${data.date}</p>
+      ${media}
+      <p>${data.explanation}</p>
+    `;
+  } catch (error) {
+    apodDiv.innerHTML = `<p>Error fetching data</p>`;
+  }
+}
+
+// Fetch today's APOD on page load
+fetchAPOD();
+</script>
+
+</body>
+</html>

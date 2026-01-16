@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Air Quality Check</title>
+<style>
+  body {
+    font-family: Arial;
+    background: #f2f2f2;
+    padding: 30px;
+    text-align: center;
+  }
+  select {
+    padding: 8px;
+    font-size: 16px;
+  }
+  .card {
+    background: white;
+    padding: 20px;
+    margin-top: 20px;
+    border-radius: 8px;
+  }
+  .good { color: green; }
+  .moderate { color: orange; }
+  .poor { color: red; }
+</style>
+</head>
+<body>
+    
+<h2>🌫 Real-Time Air Quality Checker</h2>
+
+<select id="city">
+  <option value="">Select City</option>
+  <option value="Delhi">Delhi</option>
+  <option value="Mumbai">Mumbai</option>
+  <option value="Bangalore">Bangalore</option>
+  <option value="Chennai">Chennai</option>
+</select>
+
+<div id="result" class="card"></div>
+
+<script>
+const citySelect = document.getElementById("city");
+const resultDiv = document.getElementById("result");
+
+citySelect.addEventListener("change", fetchAQI);
+
+async function fetchAQI() {
+  const city = citySelect.value;
+  if (!city) return;
+
+  resultDiv.innerHTML = "Loading AQI data...";
+
+  try {
+    const response = await fetch(
+      `https://api.waqi.info/feed/${city}/?token=demo`
+    );
+    const data = await response.json();
+
+    if (data.status !== "ok") {
+      resultDiv.innerHTML = "No data available";
+      return;
+    }
+
+    const aqi = data.data.aqi;
+    const pollutants = data.data.iaqi;
+
+    let quality = "";
+    let className = "";
+
+    if (aqi <= 50) {
+      quality = "Good – Air quality is satisfactory";
+      className = "good";
+    } else if (aqi <= 100) {
+      quality = "Moderate – Sensitive people should be careful";
+      className = "moderate";
+    } else {
+      quality = "Poor – Avoid outdoor activities";
+      className = "poor";
+    }
+
+    resultDiv.innerHTML = `
+      <h3>Air Quality in ${city}</h3>
+      <p><b>AQI:</b> ${aqi}</p>
+      <p class="${className}"><b>${quality}</b></p>
+      <p><b>PM2.5:</b> ${pollutants.pm25?.v || "N/A"}</p>
+      <p><b>PM10:</b> ${pollutants.pm10?.v || "N/A"}</p>
+      <p><b>NO₂:</b> ${pollutants.no2?.v || "N/A"}</p>
+      <p><b>O₃:</b> ${pollutants.o3?.v || "N/A"}</p>
+    `;
+  } catch (error) {
+    resultDiv.innerHTML = "Error fetching data";
+  }
+}
+</script>
+</body>
+</html>

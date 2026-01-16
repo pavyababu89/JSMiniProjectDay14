@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Speed Tester</title>
+<style>
+  body {
+    font-family: Arial;
+    background: #f2f2f2;
+    padding: 30px;
+    text-align: center;
+  }
+  #sentence {
+    background: white;
+    padding: 15px;
+    border-radius: 5px;
+    margin-bottom: 15px;
+    font-size: 18px;
+  }
+  textarea {
+    width: 80%;
+    height: 100px;
+    padding: 10px;
+    font-size: 16px;
+  }
+  button {
+    padding: 10px 15px;
+    margin-top: 10px;
+  }
+  #result {
+    margin-top: 20px;
+    font-size: 18px;
+  }
+</style>
+</head>
+<body>
+<h2>Typing Speed Tester ⌨️</h2>
+
+<div id="sentence">Loading sentence...</div>
+
+<textarea id="inputText" placeholder="Click Start Test to begin typing here..." disabled></textarea>
+<br>
+<button onclick="startTest()">Start Test</button>
+
+<div id="result"></div>
+<script>
+let startTime = 0;
+let sentenceText = "";
+
+const sentenceDiv = document.getElementById("sentence");
+const inputText = document.getElementById("inputText");
+const resultDiv = document.getElementById("result");
+
+async function fetchSentence() {
+  try {
+    const response = await fetch("sentences.json");
+    const data = await response.json();
+
+    sentenceText = data[Math.floor(Math.random() * data.length)];
+  } catch (error) {
+    sentenceText = "Practice makes a person perfect";
+  }
+
+  sentenceDiv.textContent = sentenceText;
+}
+
+async function startTest() {
+  await fetchSentence();
+
+  inputText.disabled = false;
+  inputText.value = "";
+  inputText.focus();
+  resultDiv.textContent = "";
+
+  startTime = new Date().getTime();
+}
+
+inputText.addEventListener("input", () => {
+  const typed = inputText.value.trim().toLowerCase();
+  const original = sentenceText.trim().toLowerCase();
+
+  if (typed === original) {
+    const endTime = new Date().getTime();
+    const timeTaken = (endTime - startTime) / 1000;
+
+    const wordCount = original.split(/\s+/).length;
+    const wpm = Math.round((wordCount / timeTaken) * 60);
+
+    resultDiv.innerHTML = `
+      <p>⏱ Time Taken: ${timeTaken.toFixed(2)} seconds</p>
+      <p>🚀 Typing Speed: <b>${wpm} WPM</b></p>
+    `;
+
+    inputText.disabled = true;
+  }
+});
+</script>
+
+</body>
+</html>

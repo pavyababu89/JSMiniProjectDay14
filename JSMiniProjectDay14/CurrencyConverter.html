@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Currency Convereter</title>
+<style>
+  body {
+    font-family: Arial;
+    background: #f2f2f2;
+    padding: 30px;
+    text-align: center;
+  }
+  input, select {
+    padding: 10px;
+    margin: 5px;
+    font-size: 16px;
+  }
+  .card {
+    background: white;
+    padding: 20px;
+    margin-top: 20px;
+    border-radius: 8px;
+  }
+</style>
+</head>
+<body>
+<h2>💱 Currency Converter</h2>
+
+<input type="number" id="amount" placeholder="Enter amount">
+
+<select id="fromCurrency">
+  <option value="USD">USD</option>
+  <option value="INR">INR</option>
+  <option value="EUR">EUR</option>
+  <option value="GBP">GBP</option>
+</select>
+
+<select id="toCurrency">
+  <option value="INR">INR</option>
+  <option value="USD">USD</option>
+  <option value="EUR">EUR</option>
+  <option value="GBP">GBP</option>
+</select>
+
+<button onclick="convert()">Convert</button>
+
+<div id="result" class="card"></div>
+
+<script>
+async function convert() {
+  const amount = document.getElementById("amount").value;
+  const from = document.getElementById("fromCurrency").value;
+  const to = document.getElementById("toCurrency").value;
+  const resultDiv = document.getElementById("result");
+
+  if (!amount || amount <= 0) {
+    resultDiv.innerHTML = "Enter a valid amount";
+    return;
+  }
+
+  resultDiv.innerHTML = "Converting...";
+
+  try {
+    const response = await fetch(
+      `https://api.exchangerate-api.com/v4/latest/${from}`
+    );
+    const data = await response.json();
+
+    const rate = data.rates[to];
+    const converted = (amount * rate).toFixed(2);
+
+    resultDiv.innerHTML = `
+      <h3>${amount} ${from} = ${converted} ${to}</h3>
+    `;
+  } catch (error) {
+    resultDiv.innerHTML = "Error fetching exchange rates";
+  }
+}
+</script>
+
+</body>
+</html>
